@@ -36,18 +36,20 @@ function parseVocabRows(rows, statsMap) {
         }
 
         let article = '';
-        const articleMatch = word.match(/^(der|die|das)\s+/i);
-        if (articleMatch && type !== 'Phrase') {
-            article = articleMatch[1].toLowerCase();
-            word = word.replace(/^(der|die|das)\s+/i, '').trim();
-        }
-        if (!article) {
-            const derValue = getVal('Masculine (der)');
-            const dieValue = getVal('Feminine (die)');
-            const dasValue = getVal('Neuter (Das)');
-            if (derValue && derValue !== '-') article = 'der';
-            else if (dieValue && dieValue !== '-') article = 'die';
-            else if (dasValue && dasValue !== '-') article = 'das';
+        if (type !== 'Phrase' && type !== 'Verb') {
+            const articleMatch = word.match(/^(der|die|das)\s+/i);
+            if (articleMatch) {
+                article = articleMatch[1].toLowerCase();
+                word = word.replace(/^(der|die|das)\s+/i, '').trim();
+            }
+            if (!article) {
+                const derValue = getVal('Masculine (der)');
+                const dieValue = getVal('Feminine (die)');
+                const dasValue = getVal('Neuter (Das)');
+                if (derValue && derValue !== '-') article = 'der';
+                else if (dieValue && dieValue !== '-') article = 'die';
+                else if (dasValue && dasValue !== '-') article = 'das';
+            }
         }
 
         const slug = `${english}-${word}`;
@@ -61,6 +63,10 @@ function parseVocabRows(rows, statsMap) {
             sentence: getVal('A1 Sentence'),
             level: getVal('Level'),
             trivia: getVal('Trivia / Memory Tip'),
+            baseVerb: getVal('Base Verb'),
+            pastSimple: getVal('Past Simple'),
+            pastPerfect: getVal('Past Perfect'),
+            exampleTranslation: getVal('Example Translation'),
             successCount: stats.successCount,
             failCount: stats.failCount,
             status: stats.status

@@ -11,6 +11,13 @@ import MediaLibrary from './components/MediaLibrary';
 import SkippingTool from './components/SkippingTool';
 import StatsBar from './components/StatsBar';
 import { getWeightedRandomWord } from './utils/srs-logic';
+import {
+    isWordCompatibleWithMode,
+    selectQuizMode,
+    selectQuizVariant,
+    generateMultipleChoiceOptions,
+    checkAnswer
+} from './utils/verb-quiz-logic';
 import { getCachedVocab } from './services/vocabService';
 import * as storage from './services/storageService';
 
@@ -32,7 +39,7 @@ export default function App() {
     // App Config State
     const [selectedLevels, setSelectedLevels] = useState([]);
     const [selectedModes, setSelectedModes] = useState(['multipleChoice', 'written', 'article', 'wordOrder']);
-    const [selectedTypes, setSelectedTypes] = useState(['Noun', 'Phrase', 'Grammar']);
+    const [selectedTypes, setSelectedTypes] = useState(['Noun', 'Phrase', 'Grammar', 'Verb']);
     const [starredOnly, setStarredOnly] = useState(false);
 
     // Data State
@@ -42,6 +49,7 @@ export default function App() {
     // Quiz State
     const [currentWord, setCurrentWord] = useState(null);
     const [quizMode, setQuizMode] = useState('');
+    const [quizVariant, setQuizVariant] = useState('default');
     const [options, setOptions] = useState([]);
     const [feedback, setFeedback] = useState(null);
     const [levels, setLevels] = useState([]);
@@ -269,23 +277,7 @@ export default function App() {
             if (!matchesLevel || !matchesType || !isStudy || !matchesStar) return false;
 
             // Ensure the word is compatible with at least ONE selected mode
-            return selectedModes.some(mode => {
-                if (mode === 'article') {
-                    return v.type === 'Noun' && v.article;
-                }
-                if (mode === 'wordOrder') {
-                    return v.type === 'Phrase';
-                }
-                // Grammar is always compatible with multipleChoice
-                if (mode === 'multipleChoice') {
-                    return true;
-                }
-                // written mode is not compatible with Grammar
-                if (mode === 'written') {
-                    return v.type !== 'Grammar';
-                }
-                return true;
-            });
+            return selectedModes.some(mode => isWordCompatibleWithMode(v, mode));
         });
 
         if (filtered.length === 0) {
@@ -296,59 +288,17 @@ export default function App() {
         // Use SRS Weighted Selection Utility
         const randomWord = getWeightedRandomWord(filtered, srsOffset);
 
-        // Determine available quiz modes for THIS specific word
-        const validModesForWord = selectedModes.filter(mode => {
-            if (mode === 'article') {
-                return randomWord.type === 'Noun' && randomWord.article;
-            }
-            if (mode === 'wordOrder') {
-                return randomWord.type === 'Phrase';
-            }
-            if (mode === 'written') {
-                return randomWord.type !== 'Grammar';
-            }
-            return true;
-        });
-
-        let finalMode = validModesForWord[Math.floor(Math.random() * validModesForWord.length)];
-
-        // Force wordOrder for phrases if it's selected
-        if (randomWord.type === 'Phrase' && selectedModes.includes('wordOrder')) {
-            finalMode = 'wordOrder';
-        }
-
-        // Force multipleChoice for Grammar words
-        if (randomWord.type === 'Grammar') {
-            finalMode = 'multipleChoice';
-        }
+        const finalMode = selectQuizMode(randomWord, selectedModes);
+        const nextVariant = selectQuizVariant(randomWord, finalMode);
 
         // Generate options for Multiple Choice
         if (finalMode === 'multipleChoice') {
-            if (randomWord.type === 'Grammar' && randomWord.wrongChoices && randomWord.wrongChoices.length > 0) {
-                // Use hardcoded wrong choices from Sheet 5
-                setOptions([randomWord, ...randomWord.wrongChoices].sort(() => 0.5 - Math.random()));
-            } else {
-                let distractors = vocabPool
-                    .filter(v => v.word !== randomWord.word && v.type === randomWord.type)
-                    .sort(() => 0.5 - Math.random())
-                    .slice(0, 3);
-
-                // Fallback if there are not enough distractors of the same type
-                if (distractors.length < 3) {
-                    const moreDistractors = vocabPool
-                        .filter(v => v.word !== randomWord.word && v.type !== randomWord.type)
-                        .sort(() => 0.5 - Math.random())
-                        .slice(0, 3 - distractors.length);
-
-                    distractors = [...distractors, ...moreDistractors];
-                }
-
-                setOptions([randomWord, ...distractors].sort(() => 0.5 - Math.random()));
-            }
+            setOptions(generateMultipleChoiceOptions(randomWord, vocabPool, nextVariant));
         }
 
         setCurrentWord(randomWord);
         setQuizMode(finalMode);
+        setQuizVariant(nextVariant);
         setFeedback(null);
         setView('playing');
     }, [selectedLevels, selectedModes, selectedTypes, vocabPool, srsOffset, starredOnly]);
@@ -419,42 +369,7 @@ export default function App() {
     };
 
     const handleAnswer = (answer) => {
-        let correct = false;
-
-        // Simplify string for comparison (ignore spaces, punctuation, and umlauts)
-        const simplify = (str) => {
-            if (!str) return '';
-            return str.toLowerCase()
-                .replace(/ä/g, 'a')
-                .replace(/ö/g, 'o')
-                .replace(/ü/g, 'u')
-                .replace(/ae/g, 'a')
-                .replace(/oe/g, 'o')
-                .replace(/ue/g, 'u')
-                .normalize("NFD").replace(/[\u0300-\u036f]/g, "") // Remove accents/umlauts
-                .replace(/ß/g, 'ss')                             // Replace eszett with ss
-                .replace(/[\s\p{P}\p{S}]/gu, '');                // Remove spaces and punctuation
-        };
-
-        const sAnswer = simplify(answer);
-        const sWord = simplify(currentWord.word);
-
-        if (quizMode === 'multipleChoice' || quizMode === 'written' || quizMode === 'wordOrder') {
-            const correctArticle = currentWord.article;
-            // Always check if the answer matches "Article + Word" OR just "Word"
-            // regardless of whether the system thinks it's a Noun or Phrase.
-            // This fixes the issue where phrase-nouns (like "Das ist meine Tochter") were failing.
-
-            const sWithArticle = correctArticle ? simplify(correctArticle + currentWord.word) : sWord;
-
-            // For written/wordOrder, accept:
-            // 1. Exact match of word/phrase
-            // 2. Match of Article + Word (if article exists)
-            correct = sAnswer === sWord || (correctArticle && sAnswer === sWithArticle);
-        } else if (quizMode === 'article') {
-            const correctArticle = currentWord.article;
-            correct = sAnswer === simplify(correctArticle || '');
-        }
+        const correct = checkAnswer(currentWord, quizMode, quizVariant, answer);
 
         updateSRSStats(currentWord, correct);
 
@@ -493,7 +408,7 @@ export default function App() {
         setDailyStats(updatedDailyStats);
         storage.setItem(DAILY_STATS_KEY, updatedDailyStats);
 
-        setFeedback({ correct, chosen: answer });
+        setFeedback({ correct, chosen: answer, mode: quizMode, variant: quizVariant });
         setView('feedback');
     };
 
@@ -602,6 +517,7 @@ export default function App() {
                         <QuizCard
                             word={currentWord}
                             mode={quizMode}
+                            quizVariant={quizVariant}
                             options={options}
                             onAnswer={handleAnswer}
                         />

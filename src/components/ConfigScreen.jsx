@@ -8,7 +8,14 @@ const MODES = [
     { id: 'wordOrder', name: 'Word Order' }
 ];
 
-const TYPES = ['Noun', 'Phrase', 'Grammar'];
+const TYPES = ['Noun', 'Phrase', 'Grammar', 'Verb'];
+
+const TYPE_LABELS = {
+    Noun: 'Nouns',
+    Phrase: 'Phrases',
+    Grammar: 'Grammar',
+    Verb: 'Verbs'
+};
 
 export default function ConfigScreen({
     levels,
@@ -78,7 +85,7 @@ export default function ConfigScreen({
                                         }`}
                                 >
                                     <span className="font-semibold">
-                                        {type === 'Noun' ? 'Nouns' : (type === 'Phrase' ? 'Phrases' : 'Grammar')}
+                                        {TYPE_LABELS[type] || type}
                                     </span>
                                     {isActive && <Check className="w-4 h-4" />}
                                 </button>

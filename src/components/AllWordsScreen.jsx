@@ -19,6 +19,7 @@ export default function AllWordsScreen({ vocabPool, onToggleStatus, srsOffset, o
 
     const sortOptions = [
         { id: 'alphabetical', label: 'Alphabetical' },
+        { id: 'baseVerb', label: 'Base Verb Family' },
         { id: 'mistakes', label: 'Mistakes (High First)' },
         { id: 'weight', label: 'Weight (High First)' },
         { id: 'level', label: 'Level' },
@@ -26,8 +27,12 @@ export default function AllWordsScreen({ vocabPool, onToggleStatus, srsOffset, o
 
     const filteredWords = useMemo(() => {
         return vocabPool.filter(word => {
-            const matchesSearch = word.word.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                word.english.toLowerCase().includes(searchTerm.toLowerCase());
+            const q = searchTerm.toLowerCase();
+            const matchesSearch = word.word.toLowerCase().includes(q) ||
+                word.english.toLowerCase().includes(q) ||
+                (word.baseVerb && word.baseVerb.toLowerCase().includes(q)) ||
+                (word.pastSimple && word.pastSimple.toLowerCase().includes(q)) ||
+                (word.pastPerfect && word.pastPerfect.toLowerCase().includes(q));
             const matchesStatus = filterStatus === 'all' ||
                 (filterStatus === 'study' && word.status !== 'skip') ||
                 (filterStatus === 'skip' && word.status === 'skip');
@@ -36,12 +41,16 @@ export default function AllWordsScreen({ vocabPool, onToggleStatus, srsOffset, o
             const matchesType = (typeFilter === 'all' && wordType !== 'grammar') ||
                 (typeFilter === 'nouns' && wordType === 'noun') ||
                 (typeFilter === 'phrases' && wordType === 'phrase') ||
+                (typeFilter === 'verbs' && wordType === 'verb') ||
                 (typeFilter === 'grammar' && wordType === 'grammar');
 
             return matchesSearch && matchesStatus && matchesLevel && matchesType;
         }).sort((a, b) => {
             if (sortBy === 'alphabetical') {
                 return (a.word || '').localeCompare(b.word || '');
+            } else if (sortBy === 'baseVerb') {
+                const baseCmp = (a.baseVerb || a.word || '').localeCompare(b.baseVerb || b.word || '');
+                return baseCmp !== 0 ? baseCmp : (a.word || '').localeCompare(b.word || '');
             } else if (sortBy === 'mistakes') {
                 return (b.failCount || 0) - (a.failCount || 0);
             } else if (sortBy === 'weight') {
@@ -189,7 +198,7 @@ export default function AllWordsScreen({ vocabPool, onToggleStatus, srsOffset, o
                         />
                     </div>
                 ) : (
-                    <div className="flex gap-1.5">
+                    <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
                         {/* Search Icon */}
                         <button
                             onClick={() => setSearchExpanded(true)}
@@ -200,7 +209,7 @@ export default function AllWordsScreen({ vocabPool, onToggleStatus, srsOffset, o
 
                         {/* Type Filter */}
                         <div className="flex bg-zinc-950/50 border border-zinc-800/50 rounded-lg p-0.5 flex-shrink-0">
-                            {['all', 'nouns', 'phrases', 'grammar'].map((type) => (
+                            {['all', 'nouns', 'phrases', 'verbs', 'grammar'].map((type) => (
                                 <button
                                     key={type}
                                     onClick={() => setTypeFilter(type)}
@@ -311,7 +320,17 @@ export default function AllWordsScreen({ vocabPool, onToggleStatus, srsOffset, o
                                         <span className="text-[9px] px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-500 font-bold border border-zinc-700/50">
                                             {word.level}
                                         </span>
+                                        {word.type === 'Verb' && word.baseVerb && word.baseVerb !== word.word && (
+                                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 font-bold border border-amber-500/20">
+                                                base: {word.baseVerb}
+                                            </span>
+                                        )}
                                     </div>
+                                    {word.type === 'Verb' && (word.pastSimple || word.pastPerfect) && (
+                                        <p className="text-[11px] text-zinc-400 font-mono truncate">
+                                            {[word.pastSimple, word.pastPerfect].filter(Boolean).join(' · ')}
+                                        </p>
+                                    )}
                                     <div className="flex items-center gap-3">
                                         <p className="text-xs text-zinc-500 truncate italic">{word.english}</p>
                                         <div className="flex items-center gap-2 border-l border-zinc-800 pl-3">

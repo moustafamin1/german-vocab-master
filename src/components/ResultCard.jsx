@@ -10,6 +10,10 @@ export default function ResultCard({ word, feedback, onNext, onToggleStatus, onT
         let textToSpeak = '';
         if (word.type === 'Grammar' && word.phrase) {
             textToSpeak = word.phrase.replace(/______/g, word.word);
+        } else if (word.type === 'Verb' && feedback?.variant === 'verbPerfekt' && word.pastPerfect) {
+            textToSpeak = word.pastPerfect;
+        } else if (word.type === 'Verb' && feedback?.mode === 'wordOrder' && word.sentence) {
+            textToSpeak = word.sentence;
         } else {
             textToSpeak = word.article ? `${word.article} ${word.word}` : word.word;
         }
@@ -58,6 +62,10 @@ export default function ResultCard({ word, feedback, onNext, onToggleStatus, onT
                             >
                                 {word.type === 'Grammar' && word.phrase ? (
                                     <p>{word.phrase.replace(/______/g, word.word)}</p>
+                                ) : word.type === 'Verb' && feedback?.variant === 'verbPerfekt' && word.pastPerfect ? (
+                                    <p>{word.pastPerfect}</p>
+                                ) : word.type === 'Verb' && feedback?.mode === 'wordOrder' && word.sentence ? (
+                                    <p>{word.sentence}</p>
                                 ) : (
                                     <p>
                                         {(() => {
@@ -120,6 +128,41 @@ export default function ResultCard({ word, feedback, onNext, onToggleStatus, onT
                     )}
                 </div>
 
+                {word.type === 'Verb' && (word.pastSimple || word.pastPerfect || word.baseVerb) && (
+                    <div className="bg-zinc-800/30 border border-zinc-800/50 p-4 rounded-xl space-y-3">
+                        <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Verb Forms</span>
+                            {word.baseVerb && (
+                                <span className="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                                    Base: {word.baseVerb}
+                                </span>
+                            )}
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                            {word.pastSimple && (
+                                <div
+                                    onClick={() => ttsService.speak(word.pastSimple)}
+                                    className="bg-zinc-900/50 border border-zinc-800/60 rounded-lg p-2.5 cursor-pointer hover:border-zinc-700 transition-colors"
+                                    title="Play Präteritum"
+                                >
+                                    <span className="text-[9px] font-bold uppercase tracking-widest text-zinc-500 block">Präteritum</span>
+                                    <span className="text-sm font-medium text-zinc-200">{word.pastSimple}</span>
+                                </div>
+                            )}
+                            {word.pastPerfect && (
+                                <div
+                                    onClick={() => ttsService.speak(word.pastPerfect)}
+                                    className="bg-zinc-900/50 border border-zinc-800/60 rounded-lg p-2.5 cursor-pointer hover:border-zinc-700 transition-colors"
+                                    title="Play Perfekt"
+                                >
+                                    <span className="text-[9px] font-bold uppercase tracking-widest text-zinc-500 block">Perfekt</span>
+                                    <span className="text-sm font-medium text-zinc-200">{word.pastPerfect}</span>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                )}
+
                 {word.sentence && (
                     <div className="bg-zinc-800/30 p-4 rounded-xl space-y-2">
                         <div className="flex items-center justify-between">
@@ -142,6 +185,9 @@ export default function ResultCard({ word, feedback, onNext, onToggleStatus, onT
                         >
                             {word.sentence}
                         </p>
+                        {word.exampleTranslation && (
+                            <p className="text-xs text-zinc-500 italic">{word.exampleTranslation}</p>
+                        )}
                     </div>
                 )}
 

@@ -68,7 +68,7 @@ const fetchSingleSheet = async (url, hardcodedType = null) => {
  * Helper to clean and format the raw CSV data to match the app's internal JSON structure.
  * Replicates logic from scripts/fetch-vocab.js
  */
-const cleanVocabData = (rawRows, hardcodedType = null) => {
+export const cleanVocabData = (rawRows, hardcodedType = null) => {
     return rawRows.map(row => {
         // Helper to safely get trimmed string
         const getVal = (key) => (row[key] || '').trim();
@@ -102,10 +102,10 @@ const cleanVocabData = (rawRows, hardcodedType = null) => {
 
         let article = '';
 
-        if (type !== 'Grammar') {
-            // Extract article from word if present (ONLY for non-Phrases/Grammar)
+        if (type !== 'Grammar' && type !== 'Phrase' && type !== 'Verb') {
+            // Extract article from word if present (ONLY for non-Phrases/Verbs/Grammar)
             const articleMatch = word.match(/^(der|die|das)\s+/i);
-            if (articleMatch && type !== 'Phrase') {
+            if (articleMatch) {
                 article = articleMatch[1].toLowerCase();
                 word = word.replace(/^(der|die|das)\s+/i, '').trim();
             }
@@ -134,6 +134,10 @@ const cleanVocabData = (rawRows, hardcodedType = null) => {
             trivia: trivia,
             phrase: phrase,
             wrongChoices: wrongChoices,
+            baseVerb: getVal('Base Verb'),
+            pastSimple: getVal('Past Simple'),
+            pastPerfect: getVal('Past Perfect'),
+            exampleTranslation: getVal('Example Translation'),
             // Initialize stats at 0. SRS merging happens in App.jsx
             successCount: 0,
             failCount: 0

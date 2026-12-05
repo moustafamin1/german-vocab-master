@@ -89,6 +89,20 @@ export default function SkippingTool({ vocabPool, onToggleStatus, onBack }) {
                             {currentWord.plural && (
                                 <p className="text-sm text-zinc-600">Plural: {currentWord.plural}</p>
                             )}
+                            {currentWord.type === 'Verb' && (
+                                <div className="pt-2 space-y-1">
+                                    {currentWord.baseVerb && (
+                                        <p className="text-xs font-bold uppercase tracking-wider text-amber-500/80">
+                                            Base: {currentWord.baseVerb}
+                                        </p>
+                                    )}
+                                    {(currentWord.pastSimple || currentWord.pastPerfect) && (
+                                        <p className="text-xs text-zinc-500 font-mono">
+                                            {[currentWord.pastSimple, currentWord.pastPerfect].filter(Boolean).join(' · ')}
+                                        </p>
+                                    )}
+                                </div>
+                            )}
                         </div>
 
                         {currentWord.trivia && (
