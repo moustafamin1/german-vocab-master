@@ -442,7 +442,7 @@ export default function App() {
         <div className="min-h-screen bg-[#09090b] text-zinc-100">
             <StatsBar stats={globalStats} />
 
-            <div className="max-w-2xl mx-auto px-6 pb-10">
+            <div className={`max-w-2xl mx-auto px-6 ${view === 'feedback' ? 'pb-4' : 'pb-10'}`}>
                 <SettingsHeader
                     onLogoClick={handleBackToConfig}
                     onSettingsClick={handleOpenSettings}
@@ -450,7 +450,7 @@ export default function App() {
                     isSettingsOpen={view === 'settings' || view === 'allWords' || view === 'starredWords' || view === 'mediaLibrary'}
                 />
 
-                <main className="mt-8">
+                <main className={view === 'feedback' ? 'mt-3' : 'mt-8'}>
                     {view === 'config' ? (
                         <ConfigScreen
                             levels={levels}
