@@ -304,11 +304,6 @@ export default function QuizCard({ word, mode, quizVariant = 'default', options,
                                             );
                                         })}
                                     </div>
-                                    {selectedWords.length > 1 && (
-                                        <p className="text-[11px] text-zinc-500 font-medium">
-                                            Drag words to reorder · Tap to remove
-                                        </p>
-                                    )}
                                 </>
                             ) : (
                                 <p className="text-zinc-600 font-medium italic text-sm">Tap the words below in order</p>

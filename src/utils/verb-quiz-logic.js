@@ -262,3 +262,42 @@ export function checkAnswer(word, quizMode, quizVariant, answer) {
     const sWithArticle = correctArticle ? simplifyAnswer(correctArticle + word.word) : sWord;
     return sAnswer === sWord || Boolean(correctArticle && sAnswer === sWithArticle);
 }
+
+/**
+ * Backfills missing Verb metadata (`baseVerb`, `pastSimple`, `pastPerfect`, `exampleTranslation`)
+ * from `bundledVocab` when `baseVocab` comes from a stale IndexedDB cache synced by an older build.
+ */
+export function enrichVocabWithBundledVerbs(baseVocab, bundledVocab) {
+    if (!Array.isArray(baseVocab)) return baseVocab;
+    if (!Array.isArray(bundledVocab) || bundledVocab.length === 0) return baseVocab;
+
+    const verbMap = new Map();
+    for (const item of bundledVocab) {
+        if (item?.type === 'Verb' && item.word) {
+            verbMap.set(item.word.trim().toLowerCase(), item);
+        }
+    }
+
+    return baseVocab.map((item) => {
+        if (item?.type !== 'Verb' || !item.word) return item;
+        const bundled = verbMap.get(item.word.trim().toLowerCase());
+        if (!bundled) return item;
+
+        if (
+            item.baseVerb &&
+            item.pastSimple &&
+            item.pastPerfect &&
+            item.exampleTranslation
+        ) {
+            return item;
+        }
+
+        return {
+            ...item,
+            baseVerb: item.baseVerb || bundled.baseVerb || '',
+            pastSimple: item.pastSimple || bundled.pastSimple || '',
+            pastPerfect: item.pastPerfect || bundled.pastPerfect || '',
+            exampleTranslation: item.exampleTranslation || bundled.exampleTranslation || ''
+        };
+    });
+}

@@ -16,7 +16,8 @@ import {
     selectQuizMode,
     selectQuizVariant,
     generateMultipleChoiceOptions,
-    checkAnswer
+    checkAnswer,
+    enrichVocabWithBundledVerbs
 } from './utils/verb-quiz-logic';
 import { getCachedVocab } from './services/vocabService';
 import * as storage from './services/storageService';
@@ -175,9 +176,12 @@ export default function App() {
                 console.error('⚠️ Failed to load stored data, using defaults:', err);
             }
 
-            // Load Vocab from Cache (Fix Promise bug)
+            // Load Vocab from Cache and backfill any missing Verb metadata from bundled vocabData
             const rawCached = await getCachedVocab();
-            const baseVocab = (Array.isArray(rawCached) ? rawCached : null) || vocabData;
+            const baseVocab = enrichVocabWithBundledVerbs(
+                (Array.isArray(rawCached) ? rawCached : null) || vocabData,
+                vocabData
+            );
             setBaseVocabCount(baseVocab.length);
 
             setGlobalStats(storedGlobalStats);

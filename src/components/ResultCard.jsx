@@ -97,7 +97,9 @@ export default function ResultCard({ word, feedback, onNext, onToggleStatus, onT
 
                 <div className="text-center">
                     <p className={`text-zinc-500 italic ${word.type === 'Grammar' ? 'text-sm font-medium' : 'text-xs'}`}>
-                        {word.english}
+                        {word.type === 'Verb' && feedback?.mode === 'wordOrder' && word.exampleTranslation
+                            ? word.exampleTranslation
+                            : word.english}
                     </p>
                 </div>
 

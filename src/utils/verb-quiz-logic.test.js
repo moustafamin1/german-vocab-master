@@ -7,6 +7,7 @@ import {
     swapPerfektAuxiliary,
     generateMultipleChoiceOptions,
     checkAnswer,
+    enrichVocabWithBundledVerbs,
 } from './verb-quiz-logic';
 
 const sampleVerbs = [
@@ -208,5 +209,40 @@ describe('verb-quiz-logic', () => {
         expect(checkAnswer(sampleNoun, 'article', 'default', 'das')).toBe(true);
         expect(checkAnswer(sampleNoun, 'written', 'default', 'das Auto')).toBe(true);
         expect(checkAnswer(sampleNoun, 'written', 'default', 'Auto')).toBe(true);
+    });
+
+    test('enrichVocabWithBundledVerbs backfills stale cached Verb fields without overwriting fresh synced fields', () => {
+        const staleCache = [
+            {
+                word: 'abnehmen',
+                type: 'Verb',
+                english: 'to lose weight / decrease',
+                sentence: 'Ich nehme langsam ein paar Kilo ab.',
+                level: 'A2.2',
+                // missing baseVerb, pastSimple, pastPerfect, exampleTranslation
+            },
+            {
+                word: 'ankommen',
+                type: 'Verb',
+                baseVerb: 'kommen',
+                english: 'to arrive',
+                pastSimple: 'kam an',
+                pastPerfect: 'ist angekommen',
+                sentence: 'Der Zug kommt pünktlich an.',
+                exampleTranslation: 'Custom sheet translation.',
+                level: 'A1.2',
+            },
+            sampleNoun,
+        ];
+
+        const enriched = enrichVocabWithBundledVerbs(staleCache, sampleVerbs);
+        expect(enriched[0]).toMatchObject({
+            baseVerb: 'nehmen',
+            pastSimple: 'nahm ab',
+            pastPerfect: 'hat abgenommen',
+            exampleTranslation: 'I am slowly losing a few kilos.',
+        });
+        expect(enriched[1].exampleTranslation).toBe('Custom sheet translation.');
+        expect(enriched[2]).toBe(sampleNoun);
     });
 });
