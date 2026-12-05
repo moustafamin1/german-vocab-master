@@ -31,28 +31,28 @@ export default function ResultCard({ word, feedback, onNext, onToggleStatus, onT
     const weight = calculateWeight(word, srsOffset);
 
     return (
-        <div className="card !p-4 max-w-lg mx-auto space-y-3 animate-in zoom-in-95 duration-300">
-            <div className="flex items-center justify-center gap-2.5">
+        <div className="card !p-5 max-w-lg mx-auto space-y-4 animate-in zoom-in-95 duration-300">
+            <div className="flex items-center justify-center gap-3">
                 {isCorrect ? (
                     <>
-                        <div className="w-8 h-8 bg-green-500/10 text-green-500 rounded-full flex items-center justify-center">
-                            <CheckCircle2 className="w-5 h-5" />
+                        <div className="w-10 h-10 bg-green-500/10 text-green-500 rounded-full flex items-center justify-center">
+                            <CheckCircle2 className="w-6 h-6" />
                         </div>
-                        <h3 className="text-lg font-bold text-green-500">Richtig!</h3>
+                        <h3 className="text-xl font-bold text-green-500">Richtig!</h3>
                     </>
                 ) : (
                     <>
-                        <div className="w-8 h-8 bg-red-500/10 text-red-500 rounded-full flex items-center justify-center">
-                            <XCircle className="w-5 h-5" />
+                        <div className="w-10 h-10 bg-red-500/10 text-red-500 rounded-full flex items-center justify-center">
+                            <XCircle className="w-6 h-6" />
                         </div>
-                        <h3 className="text-lg font-bold text-red-500">Falsch</h3>
+                        <h3 className="text-xl font-bold text-red-500">Falsch</h3>
                     </>
                 )}
             </div>
 
-            <div className="grid grid-cols-1 gap-2.5 py-2.5 border-y border-zinc-800/50">
-                <div className="grid grid-cols-2 gap-3">
-                    <div className="space-y-0.5">
+            <div className="grid grid-cols-1 gap-3 py-3 border-y border-zinc-800/50">
+                <div className="grid grid-cols-2 gap-3.5">
+                    <div className="space-y-1">
                         <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">Correct Answer</span>
                         <div className="flex items-center justify-between gap-2">
                             <div
@@ -105,18 +105,18 @@ export default function ResultCard({ word, feedback, onNext, onToggleStatus, onT
 
                 {/* Word Statistics & SRS Weight */}
                 <div className="flex gap-2">
-                    <div className="flex-1 bg-zinc-800/30 border border-zinc-800/50 rounded-lg py-1.5 px-2 flex items-center justify-center gap-1.5">
+                    <div className="flex-1 bg-zinc-800/30 border border-zinc-800/50 rounded-lg py-2 px-2.5 flex items-center justify-center gap-1.5">
                         <CheckCircle2 className="w-3 h-3 text-green-500/60" />
                         <span className="text-[9px] font-bold uppercase tracking-widest text-zinc-500">Success</span>
                         <span className="text-xs font-mono font-bold text-zinc-300">{word.successCount}</span>
                     </div>
-                    <div className="flex-1 bg-zinc-800/30 border border-zinc-800/50 rounded-lg py-1.5 px-2 flex items-center justify-center gap-1.5">
+                    <div className="flex-1 bg-zinc-800/30 border border-zinc-800/50 rounded-lg py-2 px-2.5 flex items-center justify-center gap-1.5">
                         <XCircle className="w-3 h-3 text-red-500/60" />
                         <span className="text-[9px] font-bold uppercase tracking-widest text-zinc-500">Fail</span>
                         <span className="text-xs font-mono font-bold text-zinc-300">{word.failCount}</span>
                     </div>
                     {devMode && (
-                        <div className="flex-1 bg-amber-500/5 border border-amber-500/20 rounded-lg py-1.5 px-2 flex items-center justify-center gap-1.5">
+                        <div className="flex-1 bg-amber-500/5 border border-amber-500/20 rounded-lg py-2 px-2.5 flex items-center justify-center gap-1.5">
                             <BarChart2 className="w-3 h-3 text-amber-500/80" />
                             <span className="text-[9px] font-bold uppercase tracking-widest text-amber-500/80">Weight</span>
                             <span className="text-xs font-mono font-bold text-amber-400">{weight}</span>
@@ -125,7 +125,7 @@ export default function ResultCard({ word, feedback, onNext, onToggleStatus, onT
                 </div>
 
                 {word.type === 'Verb' && (word.pastSimple || word.pastPerfect || word.baseVerb) && (
-                    <div className="bg-zinc-800/30 border border-zinc-800/50 p-2.5 rounded-xl space-y-1.5">
+                    <div className="bg-zinc-800/30 border border-zinc-800/50 p-3 rounded-xl space-y-2">
                         <div className="flex items-center justify-between">
                             <span className="text-[9px] font-bold uppercase tracking-widest text-zinc-500">Verb Forms</span>
                             {word.baseVerb && (
@@ -134,25 +134,25 @@ export default function ResultCard({ word, feedback, onNext, onToggleStatus, onT
                                 </span>
                             )}
                         </div>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-2.5">
                             {word.pastSimple && (
                                 <div
                                     onClick={() => ttsService.speak(word.pastSimple)}
-                                    className="bg-zinc-900/50 border border-zinc-800/60 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-zinc-700 transition-colors"
+                                    className="bg-zinc-900/50 border border-zinc-800/60 rounded-lg px-3 py-2 cursor-pointer hover:border-zinc-700 transition-colors"
                                     title="Play Präteritum"
                                 >
                                     <span className="text-[9px] font-bold uppercase tracking-widest text-zinc-500 block">Präteritum</span>
-                                    <span className="text-xs font-medium text-zinc-200 leading-tight">{word.pastSimple}</span>
+                                    <span className="text-[13px] font-medium text-zinc-200 leading-tight">{word.pastSimple}</span>
                                 </div>
                             )}
                             {word.pastPerfect && (
                                 <div
                                     onClick={() => ttsService.speak(word.pastPerfect)}
-                                    className="bg-zinc-900/50 border border-zinc-800/60 rounded-lg px-2.5 py-1.5 cursor-pointer hover:border-zinc-700 transition-colors"
+                                    className="bg-zinc-900/50 border border-zinc-800/60 rounded-lg px-3 py-2 cursor-pointer hover:border-zinc-700 transition-colors"
                                     title="Play Perfekt"
                                 >
                                     <span className="text-[9px] font-bold uppercase tracking-widest text-zinc-500 block">Perfekt</span>
-                                    <span className="text-xs font-medium text-zinc-200 leading-tight">{word.pastPerfect}</span>
+                                    <span className="text-[13px] font-medium text-zinc-200 leading-tight">{word.pastPerfect}</span>
                                 </div>
                             )}
                         </div>
@@ -160,7 +160,7 @@ export default function ResultCard({ word, feedback, onNext, onToggleStatus, onT
                 )}
 
                 {word.sentence && (
-                    <div className="bg-zinc-800/30 p-2.5 rounded-xl space-y-1">
+                    <div className="bg-zinc-800/30 p-3 rounded-xl space-y-1.5">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-1.5 text-zinc-500">
                                 <Quote className="w-3 h-3" />
@@ -175,20 +175,20 @@ export default function ResultCard({ word, feedback, onNext, onToggleStatus, onT
                             </button>
                         </div>
                         <p
-                            className="text-xs font-medium leading-snug cursor-pointer"
+                            className="text-[13px] font-medium leading-snug cursor-pointer"
                             onClick={() => ttsService.speak(word.sentence)}
                             title="Play Example"
                         >
                             {word.sentence}
                         </p>
                         {word.exampleTranslation && (
-                            <p className="text-[11px] text-zinc-500 italic leading-snug">{word.exampleTranslation}</p>
+                            <p className="text-xs text-zinc-500 italic leading-snug">{word.exampleTranslation}</p>
                         )}
                     </div>
                 )}
 
                 {word.trivia && (
-                    <div className="bg-amber-500/5 border border-amber-500/10 p-2.5 rounded-xl space-y-1">
+                    <div className="bg-amber-500/5 border border-amber-500/10 p-3 rounded-xl space-y-1.5">
                         <div className="flex items-center justify-between text-amber-500/60">
                             <div className="flex items-center gap-1.5">
                                 <Lightbulb className="w-3 h-3" />
@@ -198,15 +198,15 @@ export default function ResultCard({ word, feedback, onNext, onToggleStatus, onT
                                 <span className="text-[9px] font-bold uppercase tracking-widest opacity-50">{word.level}</span>
                             )}
                         </div>
-                        <p className="text-xs text-amber-200/80 leading-snug font-normal">{word.trivia}</p>
+                        <p className="text-[13px] text-amber-200/80 leading-snug font-normal">{word.trivia}</p>
                     </div>
                 )}
             </div>
 
-            <div className="flex gap-2">
+            <div className="flex gap-2.5">
                 <button
                     onClick={() => onToggleStar(word)}
-                    className={`flex-1 py-2.5 flex flex-col items-center justify-center gap-0.5 rounded-xl border transition-all duration-300 ${word.isStarred
+                    className={`flex-1 py-3 flex flex-col items-center justify-center gap-0.5 rounded-xl border transition-all duration-300 ${word.isStarred
                         ? 'bg-amber-500/10 border-amber-500/40 text-amber-500 hover:bg-amber-500/20'
                         : 'bg-zinc-800/30 border-zinc-800/50 text-zinc-500 hover:bg-zinc-800/50'
                         }`}
@@ -216,7 +216,7 @@ export default function ResultCard({ word, feedback, onNext, onToggleStatus, onT
                 </button>
                 <button
                     onClick={() => onToggleStatus(word)}
-                    className={`flex-1 py-2.5 flex flex-col items-center justify-center gap-0.5 rounded-xl border transition-all duration-300 ${word.status === 'skip'
+                    className={`flex-1 py-3 flex flex-col items-center justify-center gap-0.5 rounded-xl border transition-all duration-300 ${word.status === 'skip'
                         ? 'bg-red-500/5 border-red-500/20 text-red-500/60 hover:bg-red-500/10'
                         : 'bg-green-500/5 border-green-500/20 text-green-500/60 hover:bg-green-500/10'
                         }`}
@@ -237,7 +237,7 @@ export default function ResultCard({ word, feedback, onNext, onToggleStatus, onT
                 <button
                     onClick={onNext}
                     autoFocus
-                    className="flex-[2] btn btn-primary py-2.5 flex items-center justify-center gap-2 group"
+                    className="flex-[2] btn btn-primary py-3 flex items-center justify-center gap-2 group"
                 >
                     <span>Next Word</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
