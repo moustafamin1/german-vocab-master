@@ -8,10 +8,10 @@ describe('vocab.json integrity', () => {
             return acc;
         }, {});
 
-        expect(vocabData.length).toBe(2455);
+        expect(vocabData.length).toBe(2474);
         expect(counts.Noun).toBe(541);
         expect(counts.Phrase).toBe(1035);
-        expect(counts.Verb).toBe(648);
+        expect(counts.Verb).toBe(667);
         expect(counts.Grammar).toBe(231);
     });
 
